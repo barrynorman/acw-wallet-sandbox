@@ -336,7 +336,22 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def do_HEAD(self) -> None:
+        path = urllib.parse.urlparse(self.path).path
+        if path in ("/", ""):
+            if not public_base():
+                self._send(
+                    503,
+                    b"No public HTTPS URL. Start cloudflared or set PUBLIC_URL.",
+                    "text/plain; charset=utf-8",
+                )
+                return
+            self._send(200, b"", "text/html; charset=utf-8")
+            return
+        self.do_GET()
 
     def do_GET(self) -> None:
         path = urllib.parse.urlparse(self.path).path
