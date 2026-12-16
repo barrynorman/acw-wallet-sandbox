@@ -1,0 +1,6 @@
+.venv
+certs
+public-url.txt
+__pycache__
+*.pyc
+.git

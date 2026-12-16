@@ -1,0 +1,2 @@
+jwcrypto==1.6.4
+segno==1.6.6
